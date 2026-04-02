@@ -1,0 +1,11 @@
+id,worker_id,task_id,label,confidence,response_time_sec,country,is_spam_flag,notes
+1,W001,T1001,cat,0.98,4.2,US,0,clear image
+2,W002,T1002,dog,0.91,5.7,CA,0,good quality
+3,W003,T1003,bird,0.62,1.1,IN,1,very fast response
+4,W004,T1004,cat,0.47,8.9,UK,0,blurry image
+5,W005,T1005,dog,0.88,6.4,US,0,normal
+6,W006,T1006,other,0.21,0.8,BR,1,possible bot
+7,W007,T1007,cat,0.95,7.3,DE,0,high confidence
+8,W008,T1008,dog,0.54,3.0,AU,0,uncertain
+9,W009,T1009,bird,0.76,9.1,US,0,normal
+10,W010,T1010,cat,0.34,1.5,PH,1,low confidence
