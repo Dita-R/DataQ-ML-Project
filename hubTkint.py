@@ -1,9 +1,12 @@
 
-from tkinter import Entry, Label, END, ttk
+from tkinter import Entry, Label, END, ttk, messagebox
 import tkinter as tk
 from tkinterdnd2 import TkinterDnD, DND_FILES
 import pandas as pd
 from pandastable import Table
+from qualityUI import QualityUI
+from featureState import state_manager
+
 
 # ============================================================
 # CHANGED:
@@ -26,6 +29,14 @@ def handle_drop(event, root, entry_widget):
 def openAnonymizationUI(root):
     if hasattr(root, "loaded_df"):
         AnonymizationUI(root, root.loaded_df)
+
+def openQualityUI(root):
+    if hasattr(root, "loaded_df") and root.loaded_df is not None:
+        # Create a new top-level window for your ML implementation
+        quality_window = tk.Toplevel(root)
+        QualityUI(quality_window, root.loaded_df)
+    else:
+        messagebox.showwarning("Warning", "Please load a CSV first!")
 
 
 # Buttons!
@@ -63,8 +74,25 @@ def showData(root, entry_widget):
         opt.set("Keep")
         #opt.set(0)
         opt.grid(row=i + 1, column=1)
-    #for c in col:
-    #    listbox.insert(END, c)
+    col = df.columns.tolist()
+    # Initialize state with all columns by default
+    state_manager.set_active_columns(col)
+
+    combos = []
+
+    def update_features():
+        kept = [col[i] for i, cb in enumerate(combos) if cb.get() == "Keep"]
+        state_manager.set_active_columns(kept)
+        pTable.updateModel(Table(frame, dataframe=df[kept]).model)
+        pTable.redraw()
+
+    for i, name in enumerate(col):
+        tk.Label(topPortion, text=name).grid(row=i + 1, column=0)
+        opt = ttk.Combobox(topPortion, values=["Keep", "Drop"], state='readonly')
+        opt.set("Keep")
+        opt.grid(row=i + 1, column=1)
+        opt.bind("<<ComboboxSelected>>", lambda e: update_features())
+        combos.append(opt)
     print(file_path)
 
     # ============================================================
@@ -72,6 +100,12 @@ def showData(root, entry_widget):
     # ============================================================
     anonymizeButton = tk.Button(topPortion, text="Open Anonymization", command=lambda: openAnonymizationUI(root))
     anonymizeButton.grid(row=len(col) + 1, column=0, columnspan=2, pady=10, sticky='w')
+    # Add this button to your existing layout
+    qualityButton = tk.Button(topPortion, text="Quality Control (ML)",
+                              command=lambda: QualityUI(tk.Toplevel(root), root.loaded_df))
+    qualityButton.grid(row=len(col) + 2, column=0, columnspan=2, pady=5, sticky='ew')
+
+
 
 
 def create_app():
