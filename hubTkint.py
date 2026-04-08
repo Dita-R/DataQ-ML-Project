@@ -38,6 +38,114 @@ def openQualityUI(root):
     else:
         messagebox.showwarning("Warning", "Please load a CSV first!")
 
+def openImputationUI(root):
+    if hasattr(root, "loaded_df") and root.loaded_df is not None:
+        window = tk.Toplevel(root)
+        window.title("Missing Data Imputation")
+
+        tk.Label(window, text="Select Imputation Method").pack(pady=10)
+
+        method_var = tk.StringVar()
+
+        dropdown = ttk.Combobox(window, textvariable=method_var, state='readonly')
+        dropdown['values'] = ("mean", "median", "mode")
+        dropdown.pack(pady=5)
+
+        def apply_imputation():
+            if method_var.get() == "":
+                messagebox.showwarning("Warning", "Please select a method!")
+                return
+
+            df = root.loaded_df.copy()
+
+            print("\n=== IMPUTATION START ===")
+
+            # Convert empty strings to NaN
+            df.replace("", pd.NA, inplace=True)
+
+            before = df.isna().sum()
+            print("\nMissing values BEFORE:")
+            print(before)
+
+            # Select numeric columns
+            numeric_cols = df.select_dtypes(include=['number']).columns.tolist()
+            print("\nNumeric columns detected:", numeric_cols)
+
+            # Exclude ID columns
+            numeric_cols = [col for col in numeric_cols if not col.lower().endswith("id")]
+            print("Numeric columns AFTER excluding IDs:", numeric_cols)
+
+            imputed_cols = []
+
+            for col in numeric_cols:
+                missing_count = df[col].isna().sum()
+                print(f"\nChecking column: {col}")
+                print(f"Missing values: {missing_count}")
+
+                if missing_count == 0:
+                    continue
+
+                print(f"→ Applying {method_var.get()} imputation")
+
+                if method_var.get() == "mean":
+                    value = df[col].mean()
+                    print(f"Mean value used: {value}")
+                    df[col] = df[col].fillna(value)
+
+                elif method_var.get() == "median":
+                    value = df[col].median()
+                    print(f"Median value used: {value}")
+                    df[col] = df[col].fillna(value)
+
+                elif method_var.get() == "mode":
+                    mode_val = df[col].mode()
+                    if not mode_val.empty:
+                        value = mode_val[0]
+                        print(f"Mode value used: {value}")
+                        df[col] = df[col].fillna(value)
+                    else:
+                        print("No mode found, skipping column")
+                        continue
+
+                imputed_cols.append(col)
+
+                print(f"Missing AFTER for {col}: {df[col].isna().sum()}")
+
+            after = df.isna().sum()
+            print("\nMissing values AFTER:")
+            print(after)
+
+            # Save updated dataframe
+            root.loaded_df = df
+
+            # REFRESH TABLE
+            if hasattr(root, "pTable"):
+                print("\nRefreshing UI table...")
+                root.pTable.model.df = df
+                root.pTable.redraw()
+                print("Table refreshed successfully.")
+            else:
+                print("WARNING: Table not found on root")
+
+            print("\n=== IMPUTATION END ===\n")
+
+            # User message
+            if not imputed_cols:
+                messagebox.showwarning(
+                    "No Changes Made",
+                    "No eligible numeric columns with missing values were found."
+                )
+            else:
+                messagebox.showinfo(
+                    "Imputation Complete",
+                    f"Columns updated: {imputed_cols}"
+                )
+
+        # The actual Apply button
+        tk.Button(window, text="Apply", command=apply_imputation).pack(pady=10)
+
+    else:
+        messagebox.showwarning("Warning", "Please load a CSV first!")
 
 # Buttons!
 def showData(root, entry_widget):
@@ -60,8 +168,8 @@ def showData(root, entry_widget):
 
     frame = tk.Frame(root)
     frame.pack(side='right', fill='both', padx=10)
-    pTable = Table(frame, dataframe=df, showtoolbar=True, showstatusbar=True)
-    pTable.show()
+    root.pTable = Table(frame, dataframe=df, showtoolbar=True, showstatusbar=True)
+    root.pTable.show()
     col = df.columns.tolist()
     KEEP = ["Keep", "Drop"]
     #names = []
@@ -104,6 +212,9 @@ def showData(root, entry_widget):
     qualityButton = tk.Button(topPortion, text="Quality Control (ML)",
                               command=lambda: QualityUI(tk.Toplevel(root), root.loaded_df))
     qualityButton.grid(row=len(col) + 2, column=0, columnspan=2, pady=5, sticky='ew')
+    # Imputation button
+    imputeButton = tk.Button(topPortion, text="Handle Missing Data", command=lambda: openImputationUI(root))
+    imputeButton.grid(row=len(col) + 3, column=0, columnspan=2, pady=5, sticky='ew')
 
 
 
