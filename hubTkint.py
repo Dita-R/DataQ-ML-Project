@@ -38,6 +38,7 @@ def openQualityUI(root):
     else:
         messagebox.showwarning("Warning", "Please load a CSV first!")
 
+# basic imputation methods like mean median and mode, only works on numerical data columns other than ID
 def openImputationUI(root):
     if hasattr(root, "loaded_df") and root.loaded_df is not None:
         window = tk.Toplevel(root)
@@ -168,6 +169,7 @@ def showData(root, entry_widget):
 
     frame = tk.Frame(root)
     frame.pack(side='right', fill='both', padx=10)
+    #updated pTable to root. so they can be visually updated
     root.pTable = Table(frame, dataframe=df, showtoolbar=True, showstatusbar=True)
     root.pTable.show()
     col = df.columns.tolist()
@@ -191,8 +193,8 @@ def showData(root, entry_widget):
     def update_features():
         kept = [col[i] for i, cb in enumerate(combos) if cb.get() == "Keep"]
         state_manager.set_active_columns(kept)
-        pTable.updateModel(Table(frame, dataframe=df[kept]).model)
-        pTable.redraw()
+        root.pTable.updateModel(Table(frame, dataframe=df[kept]).model)
+        root.pTable.redraw()
 
     for i, name in enumerate(col):
         tk.Label(topPortion, text=name).grid(row=i + 1, column=0)
