@@ -4,7 +4,7 @@ from sklearn.ensemble import IsolationForest
 from featureState import state_manager
 
 
-class QualityProcessor:
+class QualityModel:
     def __init__(self, df):
         self.df = df
 

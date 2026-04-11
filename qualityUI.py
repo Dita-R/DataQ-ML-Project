@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import pandas as pd
 from featureState import state_manager
-from qualityOps import QualityProcessor
+from qualityOps import QualityModel
 
 
 class QualityUI:
@@ -10,7 +10,7 @@ class QualityUI:
         self.flaggedI = []
         self.window = window
         self.df = df
-        self.processor = QualityProcessor(df)
+        self.processor = QualityModel(df)
 
         self.window.title("ML Quality Assessment")
         self.window.geometry("800x700")
